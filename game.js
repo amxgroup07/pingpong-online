@@ -3129,8 +3129,8 @@ initLobbyUI();
    Login com Steam (função steam-auth) ou Google. O elo só muda no servidor,
    depois que os dois jogadores mandam o mesmo placar.
    ===================================================================== */
-const SB_URL = 'https://kvfbpmhovljdpqskuaub.supabase.co';
-const SB_KEY = 'sb_publishable_cH3Oc1jYhKW_h6tYVEoNUQ_YvBy4VOp';
+const SB_URL = 'https://zopdhrgmyhptykmecgtg.supabase.co';
+const SB_KEY = 'sb_publishable_di5BX4jgrm-HIodT2vIxww_r7FS_IN3';
 const DIVS = [[0, 'Bronze', '🥉', '#d08a52'], [1100, 'Prata', '🥈', '#c8d0dc'], [1300, 'Ouro', '🥇', '#ffd34d'], [1500, 'Platina', '💠', '#7fe3ff'], [1700, 'Diamante', '💎', '#a99bff'], [1900, 'Lenda', '👑', '#ff5aa0']];
 function division(rating, games) {
   if (games < 10) return { name: `Colocação ${games}/10`, icon: '🎯', color: '#bbbbbb' };
