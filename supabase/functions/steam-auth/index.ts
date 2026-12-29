@@ -55,8 +55,15 @@ Deno.serve(async (req) => {
     const claimed = p.get("openid.claimed_id") || "";
     const m = claimed.match(/^https:\/\/steamcommunity\.com\/openid\/id\/(7656\d{13})$/);
     if (!m || p.get("openid.op_endpoint") !== OPENID) return back(r, "steam_error=invalido");
-    const retTo = p.get("openid.return_to") || "";
-    if (!retTo.startsWith(self)) return back(r, "steam_error=invalido");
+    if (p.get("openid.identity") !== claimed || p.get("openid.ns") !== "http://specs.openid.net/auth/2.0") return back(r, "steam_error=invalido");
+    // o retorno tem que ser exatamente o endereço que mandamos
+    if ((p.get("openid.return_to") || "") !== `${self}?r=${encodeURIComponent(r)}`) return back(r, "steam_error=invalido");
+    // a Steam precisa ter assinado os campos que importam
+    const signed = (p.get("openid.signed") || "").split(",");
+    if (!["op_endpoint", "claimed_id", "identity", "return_to", "response_nonce", "assoc_handle"].every(f => signed.includes(f))) return back(r, "steam_error=invalido");
+    // resposta de no máximo 5 minutos
+    const nt = Date.parse((p.get("openid.response_nonce") || "").slice(0, 20));
+    if (!nt || Math.abs(Date.now() - nt) > 5 * 60 * 1000) return back(r, "steam_error=expirado");
     // confere a assinatura com a própria Steam
     const check = new URLSearchParams();
     for (const [k, v] of p) if (k.startsWith("openid.")) check.set(k, v);
