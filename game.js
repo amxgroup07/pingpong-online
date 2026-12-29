@@ -5588,13 +5588,12 @@ function renderGate() {
     const back = h('button', { class: 'ag-link', type: 'button', text: '← Voltar' }); back.onclick = () => { GATE.tab = 'login'; renderGate(); };
     f.append(back);
   } else {
-    if (su) f.append(field('text', 'name', 'Nome no jogo', 'nickname', { minlength: 3, maxlength: 20 }));
     f.append(field('email', 'email', 'Email', 'email', { value: GATE.email }));
     const pw = field('password', 'pw', su ? 'Senha (mín. 8 caracteres)' : 'Senha', su ? 'new-password' : 'current-password', { minlength: su ? 8 : 1 });
     const eye = h('button', { type: 'button', class: 'ag-eye', 'aria-label': 'Mostrar senha', text: '👁' });
     eye.onclick = () => { const i = pw.querySelector('input'); i.type = i.type === 'password' ? 'text' : 'password'; eye.classList.toggle('on'); };
     pw.append(eye); f.append(pw, err);
-    if (su) f.append(h('p', { class: 'ag-terms', text: 'Ao criar a conta você aceita que guardemos seu nome, email e estatísticas do jogo para o ranking. Nada é vendido nem usado para propaganda.' }));
+    if (su) f.append(h('p', { class: 'ag-terms', text: 'Só email e senha: você entra na hora, sem confirmar email. Depois dá para trocar o nome no Perfil. Guardamos seu email e as estatísticas do jogo para o ranking; nada é vendido nem usado para propaganda.' }));
     f.append(h('button', { class: 'btn ag-go', type: 'submit', text: su ? 'Criar conta' : 'Entrar' }));
     if (!su) { const fl = h('button', { class: 'ag-link', type: 'button', text: 'Esqueci minha senha' }); fl.onclick = () => { GATE.email = f.email.value.trim(); GATE.tab = 'forgot'; renderGate(); }; f.append(fl); }
   }
@@ -5617,10 +5616,8 @@ async function gateSubmit(f) {
     }
     const pw = f.pw.value;
     if (GATE.tab === 'signup') {
-      const nm = (f.name.value || '').trim();
-      if (nm.length < 3 || nm.length > 20) throw new Error('O nome precisa ter de 3 a 20 caracteres.');
       if (pw.length < 8 || !/[a-z]/i.test(pw) || !/\d/.test(pw)) throw new Error('weak password');
-      const { data, error } = await sb.auth.signUp({ email, password: pw, options: { data: { name: nm }, emailRedirectTo: back } });
+      const { data, error } = await sb.auth.signUp({ email, password: pw, options: { emailRedirectTo: back } });   // só email e senha; o nome é escolhido depois no Perfil
       if (error) throw error;
       if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) throw new Error('already registered');
       if (!data.session) { GATE.sentKind = 'signup'; GATE.view = 'sent'; renderGate(); return; }

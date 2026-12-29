@@ -283,7 +283,7 @@ drop policy if exists "racket_config leitura" on public.racket_config;
 create policy "racket_config leitura" on public.racket_config for select to anon, authenticated using (true);
 insert into public.racket_config (id, free, unlock_wins) values
   ('classica', true, null), ('vibora', true, null), ('foguete', true, null),
-  ('muralha', true, null), ('raiz', true, null), ('dragao', false, 3)
+  ('muralha', true, null), ('raiz', true, null), ('dragao', true, null)
 on conflict (id) do nothing;
 
 -- histórico do que o admin mudou (só leitura pelo painel)
